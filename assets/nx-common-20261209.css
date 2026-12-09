@@ -1,0 +1,113 @@
+/* ═══════════════════════════════════════════════════════════════════
+   HR 공통 디자인 — 모든 프로그램에 같은 사본이 들어갑니다.
+   기준: 입퇴사 체크리스트(1차 시안)  +  2차 개선안 1 메뉴 · 5 버튼의 세기 · 6 글자 · 7 색 · 8 팝업/알림/상태 표시
+   이 묶음은 '모양'만 덧입힙니다. 기능을 맡는 코드는 건드리지 않습니다.
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  /* 색 (7번: 상태색만 — 파랑 진행/선택 · 초록 완료/정상 · 주황 주의/임박 · 빨강 위험/초과/삭제 · 회색 대기/없음 · 보라 신청/참고) */
+  --nx-blue:#2b8cff; --nx-blue-d:#1f6fe0; --nx-blue-h:#1a5fc4;
+  --nx-ink:#2a2d33; --nx-ink2:#4a4f58; --nx-sub:#667085; --nx-k:#303236;
+  --nx-ok:#22b07d; --nx-warn:#f5a623; --nx-bad:#ef5350;
+  --nx-line:#e3e7ee; --nx-line2:#eef1f5;
+  /* 꼬리표 (6번: 글자는 진하게, 바탕은 옅게) */
+  --nx-tb:#e6f0ff; --nx-tb-t:#1f6fe0;   /* 파랑 */
+  --nx-tg:#dff6ec; --nx-tg-t:#0f7a54;   /* 초록 */
+  --nx-ty:#fff1d6; --nx-ty-t:#a86a06;   /* 주황 */
+  --nx-tr:#ffe8e6; --nx-tr-t:#c92f2f;   /* 빨강 */
+  --nx-tp:#efeaff; --nx-tp-t:#5b3fd6;   /* 보라 */
+  --nx-tn:#eceff4; --nx-tn-t:#5b6472;   /* 회색 */
+  /* 부품 모양 */
+  --nx-glass-bg:linear-gradient(180deg,rgba(255,255,255,.50),rgba(255,255,255,.26));
+  --nx-glass-bd:1.5px solid rgba(255,255,255,.95);
+  --nx-glass-sh:0 24px 60px rgba(60,90,140,.12), inset 0 1px 0 #fff;
+  --nx-card-bg:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,247,250,.78));
+  --nx-card-sh:0 12px 28px rgba(50,80,130,.10), inset 0 -10px 18px rgba(205,212,224,.22);
+  --nx-row-bg:linear-gradient(180deg,#fff,#f3f5f8);
+  --nx-row-sh:0 7px 16px rgba(40,60,100,.09), inset 0 -8px 14px rgba(205,212,224,.22);
+  --nx-row-sh-s:0 4px 10px rgba(40,60,100,.07), inset 0 -6px 10px rgba(205,212,224,.18);
+  --nx-row-hv:0 12px 24px rgba(43,140,255,.16), inset 0 -8px 14px rgba(205,212,224,.22);
+  --nx-pill-bg:linear-gradient(180deg,#fff,#f2f4f7);
+  --nx-pill-sh:0 4px 10px rgba(40,60,100,.08);
+  --nx-focus:0 0 0 3px rgba(43,140,255,.22), 0 4px 10px rgba(40,60,100,.08);
+  --nx-pop-sh:0 30px 80px rgba(30,50,90,.28);
+  --nx-font:"Pretendard","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",system-ui,sans-serif;
+  --nx-side:88px;
+}
+
+/* 바탕 — 기준 화면과 같은 옅은 파랑 번짐 + 빗금 */
+html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(1100px 760px at 108% -8%, rgba(86,150,255,.62), rgba(150,200,235,.34) 38%, rgba(214,236,224,.22) 55%, transparent 72%),
+    radial-gradient(700px 520px at 100% 100%, rgba(120,170,250,.30), transparent 70%),#f6f7f9}
+html::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(128deg, rgba(255,255,255,.34) 0 3px, transparent 3px 30px);
+  -webkit-mask-image:radial-gradient(900px 900px at 100% 40%, #000 0, transparent 68%);mask-image:radial-gradient(900px 900px at 100% 40%, #000 0, transparent 68%)}
+html.nxu-keepbg::before,html.nxu-keepbg::after{display:none}
+
+/* ── 1. 왼쪽 메뉴 (2차 1번) : 맨 위 포털 · 가운데 이 프로그램의 화면 · 맨 아래 바로가기 ── */
+.nxu-side{position:fixed;left:0;top:0;bottom:0;width:var(--nx-side);z-index:45;display:flex;font-family:var(--nx-font)}
+.nxu-side *{box-sizing:border-box}
+.nxu-bar{width:6px;background:var(--nx-blue);flex:none}
+.nxu-col{flex:1;min-width:0;background:#eff0f2;display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:11px;
+  box-shadow:inset -1px 0 0 rgba(0,0,0,.04);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.nxu-col::-webkit-scrollbar{display:none}
+.nxu-nav{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;border:0;background:none;padding:0;margin:0;cursor:pointer;font-family:inherit;flex:none;max-width:100%}
+.nxu-tile{position:relative;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(40,60,100,.10), 0 0 0 2px rgba(255,255,255,.9);transition:transform .18s, box-shadow .18s}
+.nxu-tile svg{width:26px;height:26px;display:block}
+.nxu-nav:hover .nxu-tile{transform:translateY(-2px);box-shadow:0 8px 18px rgba(40,60,100,.16), 0 0 0 2px #fff}
+.nxu-nav:focus-visible{outline:0}
+.nxu-nav:focus-visible .nxu-tile{box-shadow:0 0 0 3px rgba(43,140,255,.45)}
+.nxu-nav.on .nxu-tile{box-shadow:0 0 0 2.5px var(--nx-blue), 0 8px 18px rgba(43,140,255,.28)}
+.nxu-lbl{font-size:11.5px;font-weight:700;color:var(--nx-ink2);letter-spacing:-.03em;white-space:nowrap;line-height:1.2}
+.nxu-nav.on .nxu-lbl{color:var(--nx-blue-d);font-weight:800}
+.nxu-nb{position:absolute;right:-7px;top:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--nx-bad);color:#fff;
+  font-size:11.5px;font-weight:800;font-style:normal;display:grid;place-items:center;box-shadow:0 0 0 2px #eff0f2;line-height:1}
+.nxu-nb[hidden]{display:none}
+.nxu-sep{display:block;width:38px;height:1px;background:#d9dee6;margin:1px 0 2px;flex:none}
+.nxu-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:14px;flex:none}
+.nxu-foot .cap{font-size:11.5px;font-weight:700;color:var(--nx-sub)}
+.nxu-foot .nxu-tile{width:38px;height:38px;border-radius:12px;color:#5b6472}
+.nxu-foot .nxu-tile svg{width:19px;height:19px}
+.nxu-foot .nxu-tile u{position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;background:var(--nx-k);color:#fff;font-size:9px;
+  text-decoration:none;display:grid;place-items:center;font-weight:800;line-height:1}
+.nxu-foot .ver{font-size:11.5px;font-weight:600;color:var(--nx-sub)}
+.nxu-col.dense{gap:9px}
+.nxu-col.dense .nxu-tile{width:40px;height:40px;border-radius:12px}
+.nxu-col.dense .nxu-tile svg{width:23px;height:23px}
+
+/* 화면 높이가 낮은 노트북(예: 1366×768에서 브라우저 줄을 빼면 650 안팎) — 타일과 간격을 줄여 메뉴가 한 화면에 다 들어오게 한다.
+   그래도 모자라면 메뉴 안에서 위아래로 굴려 볼 수 있다(.nxu-col 의 overflow-y:auto) */
+@media (max-height:760px){
+  .nxu-col{padding:10px 0 8px;gap:7px}
+  .nxu-nav{gap:4px}
+  .nxu-tile{width:40px;height:40px;border-radius:12px}
+  .nxu-tile svg{width:23px;height:23px}
+  .nxu-foot{gap:6px;padding-top:8px}
+  .nxu-foot .nxu-tile{width:34px;height:34px;border-radius:11px}
+  .nxu-foot .nxu-tile svg{width:17px;height:17px}
+}
+@media (max-height:620px){
+  .nxu-col{padding:8px 0 6px;gap:5px}
+  .nxu-nav{gap:3px}
+  .nxu-tile{width:36px;height:36px;border-radius:11px}
+  .nxu-tile svg{width:21px;height:21px}
+  .nxu-foot{gap:5px;padding-top:6px}
+  .nxu-foot .cap{display:none}
+  .nxu-foot .nxu-tile{width:30px;height:30px;border-radius:10px}
+}
+
+/* ── 맨 윗줄의 프로그램 이름 ── */
+.nxu-brand{font-family:var(--nx-font);font-size:13px;color:var(--nx-sub);white-space:nowrap;letter-spacing:-.01em}
+.nxu-brand b{color:var(--nx-ink2);font-weight:700;letter-spacing:.14em;font-size:11.5px;margin-right:2px}
+.nxu-chip{display:inline-block;background:var(--nx-k);color:#fff;font-size:12.5px;font-weight:600;padding:7px 16px;border-radius:99px;
+  box-shadow:0 6px 14px rgba(0,0,0,.18);white-space:nowrap;letter-spacing:0}
+
+/* 좁은 화면(휴대폰)에서는 메뉴를 접어 내용 자리를 지킨다 — 메뉴에 있는 이동은 화면 안에도 그대로 있다 */
+@media (max-width:760px){
+  .nxu-side{display:none}
+  :root{--nx-side:0px}
+}
+@media print{
+  .nxu-side{display:none !important}
+  html::before,html::after{display:none !important}
+}
